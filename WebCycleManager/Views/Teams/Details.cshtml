@@ -1,7 +1,16 @@
 ﻿@model WebCycleManager.Models.TeamDetailsViewModel
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">@Model.TeamName (@Model.Country)</h2>
+    <h2 class="mb-0 d-flex align-items-center gap-2">
+        @if (!string.IsNullOrWhiteSpace(Model.Country) && Model.Country != "onbekend")
+        {
+            <img src="https://flagcdn.com/24x18/@Model.Country.ToLowerInvariant().png"
+                 alt="@Model.Country"
+                 width="24"
+                 height="18" />
+        }
+        @Model.TeamName
+    </h2>
 
     <ul class="nav nav-tabs">
         @foreach (var year in Model.AvailableYears)

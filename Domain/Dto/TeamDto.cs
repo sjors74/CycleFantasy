@@ -7,7 +7,6 @@ namespace CycleManager.Domain.Dto
         public int Id { get; set; }
         public int TeamYearId { get; set; }
         public required string Naam { get; set; }
-        public string? CountryShort { get; set; }
         public required List<CompetitorDto> Renners { get; set; }
     }
 }
