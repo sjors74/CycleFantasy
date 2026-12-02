@@ -234,8 +234,9 @@ namespace CycleManager.Tests.Unit.Services
                             Year = 2026,
                             Team = new Team
                             {
-                                CurrentTeamName = "UAE Team Emirates"
-                            }
+                                CurrentTeamName = "Current Team Name"
+                            },
+                            Name = "UAE Team Emirates 2026"
                         }
                     }
                 ]
@@ -361,7 +362,7 @@ namespace CycleManager.Tests.Unit.Services
             result.CompetitorInTeams.First().TeamYearId.Should().Be(200);
             result.CompetitorInTeams.First().SeasonYearId.Should().Be(2);
             result.CompetitorInTeams.First().Year.Should().Be(2026);
-            result.CompetitorInTeams.First().TeamName.Should().Be("UAE Team Emirates");
+            result.CompetitorInTeams.First().TeamName.Should().Be("UAE Team Emirates 2026");
             result.CompetitorInTeams.First().IsNationalChampion.Should().BeTrue();
         }
 
