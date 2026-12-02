@@ -130,8 +130,6 @@ namespace DataAccessEF.TypeRepository
                 .Where(et => et.EventId == id)
                 .Include(et => et.Team)
                     .ThenInclude(t => t.TeamYears)
-                .Include(et => et.Team)
-                    .ThenInclude(t => t.Country)
                 .OrderBy(et => et.Team.CurrentTeamName)
                 .ToListAsync();
 
@@ -143,7 +141,6 @@ namespace DataAccessEF.TypeRepository
                     Id = et.Team.TeamId,
                     TeamYearId = teamYear != null ? teamYear.TeamYearId : 0,
                     Naam = et.Team.CurrentTeamName,
-                    CountryShort = et.Team.Country?.CountryNameShort,
                     Renners = competitorsInEvent
                         .Where(cie => cie.CompetitorInTeam.TeamYear.TeamId == et.Team.TeamId)
                         .OrderByDescending(cie => cie.InSelectie)
