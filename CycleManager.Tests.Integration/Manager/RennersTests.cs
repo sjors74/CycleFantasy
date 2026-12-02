@@ -99,6 +99,7 @@ namespace CycleManager.Tests.Integration.Manager
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var year = 2026;
             var competitor = await CreateTestCompetitorWithTeamAsync(db, year);
+            var lastUpdateBeforeEdit = competitor.LastUpdated;
 
             var getHtml = await (await _client.GetAsync($"/Competitors/Edit/{competitor.CompetitorId}")).Content.ReadAsStringAsync();
             var token = TokenHelper.ExtractAntiForgeryToken(getHtml);
@@ -131,6 +132,7 @@ namespace CycleManager.Tests.Integration.Manager
             updated.PcsName.Should().EndWith("_Edited");
             updated.PcsScraperName.Should().EndWith("_Edited");
             updated.CompetitorInTeams.ElementAt(0).IsNationalChampion.Should().BeTrue();
+            updated.LastUpdated.Should().BeAfter(lastUpdateBeforeEdit);
         }
 
         [Fact]

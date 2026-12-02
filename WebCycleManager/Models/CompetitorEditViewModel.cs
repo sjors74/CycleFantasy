@@ -39,6 +39,7 @@ namespace WebCycleManager.Models.ViewModel
         public string? PcsScraperName { get; set; }
         public string? CyclingFlashScraperName { get; set; }
         public DateTime? CyclingFlashLastScraped { get; set; }
+        public DateTime LastUpdated { get; set; }
         [DisplayName("Land")]
         public int CountryId { get; set; }
         public int SelectedSeasonYearId { get; set; }
