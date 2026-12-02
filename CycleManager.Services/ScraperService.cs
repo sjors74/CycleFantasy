@@ -441,6 +441,10 @@ namespace CycleManager.Services
 
                 if (competitorByScraperName.TryGetValue(scraperKey, out competitor))
                 {
+                    // Een verwerkte PCS-scrape telt als wijziging van de renner,
+                    // ook wanneer de gescrapete waarden gelijk zijn gebleven.
+                    competitor.LastUpdated = DateTime.UtcNow;
+
                     if (country != null)
                         competitor.Country = country;
                 }
@@ -476,6 +480,7 @@ namespace CycleManager.Services
                     }
                     else
                     {
+                        competitor.LastUpdated = DateTime.UtcNow;
                         competitor.PcsScraperName = sc.RiderName;
                         if (country != null)
                         {

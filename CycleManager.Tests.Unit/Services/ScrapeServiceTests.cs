@@ -518,9 +518,12 @@ namespace CycleManager.Tests.Unit.Services
                 FirstName = "Jan",
                 LastName = "Jansen",
                 PcsScraperName = "Jansen Jan",
+                LastUpdated = DateTime.UtcNow.AddMinutes(-1),
                 CountryId = 1,
                 Country = country
             };
+
+            var previousLastUpdated = competitor.LastUpdated;
 
             var scraped = new ScrapedCompetitor
             {
@@ -556,6 +559,7 @@ namespace CycleManager.Tests.Unit.Services
             stored.LastName.Should().Be("Jansen");
             stored.PcsScraperName.Should().Be("Jansen Jan");
             stored.Country.Should().BeSameAs(country);
+            stored.LastUpdated.Should().BeAfter(previousLastUpdated);
 
             scraped.ProcessedAt.Should().NotBeNull();
         }
