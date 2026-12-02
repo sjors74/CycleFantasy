@@ -196,6 +196,27 @@ namespace CycleManager.Tests.Integration.Manager
         }
 
         [Fact]
+        public async Task Details_Should_DisplayTeamNameForSelectedYear()
+        {
+            var client = _client;
+
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+            var team = await CreateTestTeamWithThreeYearsAsync(db);
+
+            var response = await client.GetAsync(
+                $"/Teams/Details/{team.TeamId}?year=2026");
+
+            response.EnsureSuccessStatusCode();
+
+            var html = await response.Content.ReadAsStringAsync();
+
+            html.Should().Contain("Team2026");
+            html.Should().NotContain("<h2 class=\"mb-0\">Test Team (");
+        }
+
+        [Fact]
         public async Task ScrapeCompetitors_Should_Add_NewCompetitor_ForGivenYear()
         {
             var client = _client;

@@ -227,7 +227,7 @@ namespace CycleManager.Services
                     TeamYearId = cit.TeamYearId,
                     SeasonYearId = cit.TeamYear.SeasonYearId,
                     Year = cit.TeamYear.Year,
-                    TeamName = cit.TeamYear.Team.CurrentTeamName,
+                    TeamName = cit.TeamYear.Name,
                    IsNationalChampion = cit.IsNationalChampion
                 })
                 .ToList()

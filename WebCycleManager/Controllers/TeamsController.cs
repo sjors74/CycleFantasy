@@ -54,6 +54,9 @@ namespace WebCycleManager.Controllers
             if (team == null)
                 return NotFound();
 
+            var selectedTeamYear = team.TeamYears
+                .First(ty => ty.SeasonYear.Year == selectedYear);
+
             var competitors = team.TeamYears
                 .Where(ty => ty.SeasonYear.Year == selectedYear)
                 .SelectMany(ty => ty.CompetitorInTeams)
@@ -71,7 +74,7 @@ namespace WebCycleManager.Controllers
             var vm = new TeamDetailsViewModel
             {
                 TeamId = team.TeamId,
-                TeamName = team.CurrentTeamName,
+                TeamName = selectedTeamYear.Name,
                 Country = team.Country?.CountryNameShort ?? "onbekend",
                 SelectedYear = selectedYear,
                 AvailableYears = team.TeamYears
