@@ -455,7 +455,7 @@ namespace DataAccessEF.Migrations
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("CyclingFlashLastScraped")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("CyclingFlashScraperName")
                         .HasColumnType("nvarchar(max)");
@@ -469,7 +469,7 @@ namespace DataAccessEF.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("LastUpdated")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("PcsName")
                         .IsRequired()

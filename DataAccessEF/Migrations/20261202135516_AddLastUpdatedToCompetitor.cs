@@ -13,9 +13,9 @@ namespace DataAccessEF.Migrations
             migrationBuilder.AddColumn<DateTime>(
                 name: "LastUpdated",
                 table: "Competitors",
-                type: "datetime2",
+                type: "timestamp with time zone",
                 nullable: false,
-                defaultValueSql: "GETUTCDATE()");
+                defaultValueSql: "CURRENT_TIMESTAMP");
         }
 
         /// <inheritdoc />
