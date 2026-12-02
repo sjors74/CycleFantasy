@@ -50,7 +50,16 @@
                 <div class="card w-100 d-flex flex-column p-3 h-100 shadow-sm"
                      data-teamyear-id="@team.Id">
 
-                    <h5 class="card-title">@team.Naam</h5>
+                    <h5 class="card-title d-flex align-items-center gap-2">
+                        @if (!string.IsNullOrWhiteSpace(team.CountryShort))
+                        {
+                            <img src="https://flagcdn.com/24x18/@(team.CountryShort.ToLowerInvariant()).png"
+                                 alt="@team.CountryShort"
+                                 width="24"
+                                 height="18" />
+                        }
+                        @team.Naam
+                    </h5>
 
                     @if (team.Renners.Any(r => r.RemovedFromStartlist))
                     {
