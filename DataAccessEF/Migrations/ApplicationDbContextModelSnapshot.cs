@@ -467,6 +467,9 @@ namespace DataAccessEF.Migrations
                     b.Property<DateTime>("LastUpdated")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime>("LastUpdated")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("PcsName")
                         .IsRequired()
                         .HasColumnType("text");
