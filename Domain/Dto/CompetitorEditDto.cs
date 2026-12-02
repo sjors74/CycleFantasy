@@ -9,6 +9,7 @@
         public string? PcsScraperName { get; set; }
         public string? CyclingFlashScraperName { get; set; }
         public DateTime? CyclingFlahsLastScraped { get; set; }
+        public DateTime LastUpdated { get; set; }
         public int CountryId { get; set; }
         public int? SelectedTeamYearId { get; set; }
         public int SelectedSeasonYearId { get; set; }

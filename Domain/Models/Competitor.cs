@@ -18,6 +18,7 @@ namespace Domain.Models
         public string? PcsScraperName { get; set; }
         public string? CyclingFlashScraperName { get; set; }
         public DateTime? CyclingFlashLastScraped { get; set; }
+        public DateTime LastUpdated { get; set; } = DateTime.UtcNow;
 
         [DisplayName("Land")]
         public int CountryId { get; set; }
