@@ -180,6 +180,7 @@ namespace CycleManager.Services
                 PcsScraperName = competitor.PcsScraperName,
                 CyclingFlashScraperName = competitor.CyclingFlashScraperName,
                 CyclingFlahsLastScraped = competitor.CyclingFlashLastScraped,
+                LastUpdated = competitor.LastUpdated,
                 CountryId = competitor.CountryId,
 
                 Countries = countries

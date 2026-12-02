@@ -465,6 +465,9 @@ namespace DataAccessEF.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<DateTime>("LastUpdated")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("PcsName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

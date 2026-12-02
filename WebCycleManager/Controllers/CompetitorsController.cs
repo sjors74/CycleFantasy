@@ -275,6 +275,7 @@ namespace WebCycleManager.Controllers
                 PcsScraperName = dto.PcsScraperName,
                 CyclingFlashScraperName = dto.CyclingFlashScraperName,
                 CyclingFlashLastScraped = dto.CyclingFlahsLastScraped,
+                LastUpdated = dto.LastUpdated,
                 CountryId = dto.CountryId,
                 SelectedTeamYearId = dto.SelectedTeamYearId,
                 SelectedSeasonYearId = dto.SelectedSeasonYearId,
@@ -477,6 +478,7 @@ namespace WebCycleManager.Controllers
                 PcsScraperName = dto.PcsScraperName,
                 CyclingFlashScraperName = dto.CyclingFlashScraperName,
                 CyclingFlashLastScraped = dto.CyclingFlahsLastScraped,
+                LastUpdated = dto.LastUpdated,
                 CountryId = dto.CountryId,
 
                 Countries = dto.Countries.Select(c => new SelectListItem
