@@ -295,7 +295,13 @@ namespace CycleManager.Services
                 }
 
                 var category = lines[0];
-                var ratingText = lines[^1];
+                var ratingText = lines
+                    .Skip(1)
+                    .FirstOrDefault(line => int.TryParse(
+                        line,
+                        NumberStyles.Integer,
+                        CultureInfo.InvariantCulture,
+                        out _));
 
                 if (!int.TryParse(
                     ratingText,
