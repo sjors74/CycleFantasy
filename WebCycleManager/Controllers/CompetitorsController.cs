@@ -332,6 +332,7 @@ namespace WebCycleManager.Controllers
                 }
 
                 var vm = MapDtoToViewModel(dto);
+                vm.ReturnUrl = input.ReturnUrl;
                 return View(vm);
             }
             var dtoUpdate = new CompetitorEditDto
@@ -359,7 +360,7 @@ namespace WebCycleManager.Controllers
 
             await _competitorService.UpdateCompetitorWithTeam(dtoUpdate);
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToLocalOrIndex(input.ReturnUrl);
         }
 
         // GET: Competitors/Delete/5
@@ -488,6 +489,13 @@ namespace WebCycleManager.Controllers
             };
         }
 
+        private IActionResult RedirectToLocalOrIndex(string? returnUrl)
+        {
+            return !string.IsNullOrWhiteSpace(returnUrl) && Url != null && Url.IsLocalUrl(returnUrl)
+                ? Redirect(returnUrl)
+                : RedirectToAction(nameof(Index));
+        }
+
         private CompetitorEditInputModel MapViewModelToInputModel(CompetitorEditViewModel vm)
         {
             return new CompetitorEditInputModel
@@ -497,7 +505,8 @@ namespace WebCycleManager.Controllers
                 LastName = vm.LastName,
                 PcsName = vm.PcsName,
                 PcsScraperName = vm.PcsScraperName,
-                CountryId = vm.CountryId
+                CountryId = vm.CountryId,
+                ReturnUrl = vm.ReturnUrl
             };
         }
     }

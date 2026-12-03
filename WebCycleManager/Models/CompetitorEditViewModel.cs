@@ -14,6 +14,7 @@ namespace WebCycleManager.Models.ViewModel
         public string? CyclingFlashScraperName { get; set; }
         public DateTime? CyclingFlahsLastScraped { get; set; }
         public int CountryId { get; set; }
+        public string? ReturnUrl { get; set; }
 
         public List<CompetitorInTeamInputModel> CompetitorInTeams { get; set; } = new();
     }
@@ -44,7 +45,6 @@ namespace WebCycleManager.Models.ViewModel
         public int CountryId { get; set; }
         public int SelectedSeasonYearId { get; set; }
         public int? SelectedTeamYearId { get; set; }
-
         public string? ReturnUrl { get; set; }
 
         public IEnumerable<SelectListItem> Countries { get; set; } = new List<SelectListItem>();

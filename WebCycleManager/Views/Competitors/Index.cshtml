@@ -65,6 +65,7 @@
                             <td class="text-end">
                                <div class="btn-group" role="group">
                                     <a asp-action="Edit" asp-route-id="@item.CompetitorId"
+                                       asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)"
                                        class="btn btn-sm btn-outline-primary" title="Bewerken">
                                            <i class="bi bi-pencil-square"></i>
                                     </a>
