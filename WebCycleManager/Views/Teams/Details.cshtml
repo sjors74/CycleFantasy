@@ -4,7 +4,7 @@
     <h2 class="mb-0 d-flex align-items-center gap-2">
         @if (!string.IsNullOrWhiteSpace(Model.Country) && Model.Country != "onbekend")
         {
-            <img src="https://flagcdn.com/24x18/@Model.Country.ToLowerInvariant().png"
+            <img src="https://flagcdn.com/24x18/@(Model.Country.ToLowerInvariant()).png"
                  alt="@Model.Country"
                  width="24"
                  height="18" />
