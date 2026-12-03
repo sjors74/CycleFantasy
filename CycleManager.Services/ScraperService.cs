@@ -925,8 +925,12 @@ namespace CycleManager.Services
                     x => x.CyclingFlashScraperName!, 
                     x => x);
 
-            var categories = await _db.RatingCategories
-                .ToDictionaryAsync(x => x.Code, x => x.RatingCategoryId);
+            var categories = (await _db.RatingCategories
+                    .ToListAsync())
+                .ToDictionary(
+                    x => x.Code,
+                    x => x.RatingCategoryId,
+                    StringComparer.OrdinalIgnoreCase);
 
             foreach (var rating in ratings) 
             { 
