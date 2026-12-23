@@ -46,7 +46,9 @@ builder.Services.AddSingleton<IBrowser>(sp =>
 
     return playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
     {
-        Headless = builder.Configuration.GetValue("Playwright:Headless", true),
+        Headless = builder.Configuration.GetValue(
+            "Playwright:Headless",
+            !builder.Environment.IsDevelopment()),
         ExecutablePath = chromePath, // null lokaal = default Playwright browser
         Args = new[]
         {

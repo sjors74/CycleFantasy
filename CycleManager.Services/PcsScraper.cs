@@ -144,11 +144,30 @@ namespace CycleManager.Services
 
                 await page.WaitForTimeoutAsync(15000);
 
+                // Laat een zichtbare lokale browser de handmatige controle afronden.
+                // Wacht op de uiteindelijke teamlijst in plaats van alleen opnieuw de
+                // verificatietekst te controleren; die tekst kan nog kort in de DOM staan.
+                var liSelector = "div.stab.name.riderlistcont ul.teamlist li";
                 if (await IsVerificationPageAsync(page))
                 {
-                    throw new InvalidOperationException(
-                        "ProCyclingStats toont een verificatiepagina en blokkeert het scrapen. " +
-                        "Probeer het later opnieuw of vanaf een ander netwerk/IP.");
+                    _logger.LogWarning(
+                        "ProCyclingStats vraagt handmatige verificatie. " +
+                        "Los de controle op in het geopende browservenster.");
+
+                    try
+                    {
+                        await page.WaitForSelectorAsync(liSelector, new()
+                        {
+                            State = WaitForSelectorState.Attached,
+                            Timeout = 120000
+                        });
+                    }
+                    catch (Exception ex) when (ex is PlaywrightException or TimeoutException)
+                    {
+                        throw new InvalidOperationException(
+                            "De ProCyclingStats-verificatie is niet binnen 120 seconden opgelost. " +
+                            "Los de controle op in het geopende browservenster en probeer opnieuw.");
+                    }
                 }
 
                 var body = await page.Locator("body").InnerTextAsync();
@@ -156,8 +175,6 @@ namespace CycleManager.Services
                 _logger.LogInformation("Current url: {Url}", page.Url);
 
                 // Prefereren: wacht tot er daadwerkelijk li-items zijn
-                var liSelector = "div.stab.name.riderlistcont ul.teamlist li";
-
                 try
                 {
                     await page.WaitForSelectorAsync(liSelector, new()
