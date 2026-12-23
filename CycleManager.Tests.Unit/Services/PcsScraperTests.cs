@@ -277,6 +277,12 @@ namespace CycleManager.Tests.Unit.Services
                 .Setup(x => x.Locator("body").InnerTextAsync())
                 .ReturnsAsync("Checking your browser");
 
+            _pageMock
+                .Setup(x => x.WaitForSelectorAsync(
+                    "div.stab.name.riderlistcont ul.teamlist li",
+                    It.IsAny<PageWaitForSelectorOptions>()))
+                .ThrowsAsync(new TimeoutException());
+
             var act = () => _service.ScrapeCompetitorsAsync(
                 "https://example.com/team",
                 42,
@@ -284,7 +290,7 @@ namespace CycleManager.Tests.Unit.Services
 
             await act.Should()
                 .ThrowAsync<InvalidOperationException>()
-                .WithMessage("*verificatiepagina*");
+                .WithMessage("*niet binnen 120 seconden*");
         }
 
         [Fact]
