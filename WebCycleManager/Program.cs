@@ -49,6 +49,9 @@ builder.Services.AddSingleton<IBrowser>(sp =>
         Headless = builder.Configuration.GetValue(
             "Playwright:Headless",
             !builder.Environment.IsDevelopment()),
+        Channel = chromePath == null && builder.Environment.IsDevelopment()
+            ? "chrome"
+            : null,
         ExecutablePath = chromePath, // null lokaal = default Playwright browser
         Args = new[]
         {
