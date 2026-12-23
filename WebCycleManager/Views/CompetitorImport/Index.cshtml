@@ -1,0 +1,43 @@
+@model WebCycleManager.Models.CompetitorImportViewModel
+
+<h1>Renners importeren</h1>
+<p>
+    Importeer een handmatig gemaakte CSV-lijst per ploeg en seizoen.
+    Verplichte kolommen: <code>FirstName</code>, <code>LastName</code> en
+    <code>CountryCode</code>.
+</p>
+<p>
+    Optioneel: <code>PcsName</code> en <code>PcsScraperName</code>.
+    Puntkomma's en komma's worden ondersteund.
+</p>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+
+<form asp-action="Index" method="post" enctype="multipart/form-data">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="TeamYearId" class="form-label">Team en seizoen</label>
+        <select asp-for="TeamYearId" asp-items="Model.TeamYears" class="form-select">
+            <option value="">-- Kies een team en seizoen --</option>
+        </select>
+        <span asp-validation-for="TeamYearId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="File" class="form-label">CSV-bestand</label>
+        <input asp-for="File" type="file" accept=".csv,text/csv" class="form-control" />
+        <span asp-validation-for="File" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Importeren</button>
+    <a asp-controller="Teams" asp-action="Index" class="btn btn-secondary">Annuleren</a>
+</form>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -125,6 +125,7 @@ builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IScoreRepository, ScoreRepository>();
 builder.Services.AddScoped<ISpecialResultsRepository, SpecialResultsRepository>();
 builder.Services.AddScoped<IScraperService, ScraperService>();
+builder.Services.AddScoped<ICompetitorImportService, ManualCompetitorImportService>();
 builder.Services.AddScoped<IPcsScraper, PcsScraper>();
 builder.Services.AddScoped<IScoreService, ScoreService>();
 builder.Services.AddScoped<IAdminScraperService, AdminScraperService>();
