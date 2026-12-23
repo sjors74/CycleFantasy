@@ -48,7 +48,20 @@
                 {
                     <tr>
                         <td>@c.FirstName @c.LastName</td>
-                        <td>@c.Land</td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(c.Land) && c.Land != "onbekend")
+                            {
+                                <img src="https://flagcdn.com/24x18/@(c.Land.ToLowerInvariant()).png"
+                                     alt="@c.LandVolledig"
+                                     title="@c.LandVolledig"
+                                     width="24"
+                                     height="18" />
+                            }
+                            else
+                            {
+                                @c.Land
+                            }
+                        </td>
                         <td class="text-center">@((c.IsNationalChampion) ? "🏆" : "")</td>
                         <td class="text-end">
                             <a asp-controller="Competitors" asp-action="Edit" asp-route-id="@c.CompetitorId" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)" class="text-muted" title="Bewerken">
@@ -80,7 +93,20 @@
                 {
                     <tr>
                         <td>@c.FirstName @c.LastName</td>
-                        <td>@c.Land</td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(c.Land) && c.Land != "onbekend")
+                            {
+                                <img src="https://flagcdn.com/24x18/@(c.Land.ToLowerInvariant()).png"
+                                     alt="@c.LandVolledig"
+                                     title="@c.LandVolledig"
+                                     width="24"
+                                     height="18" />
+                            }
+                            else
+                            {
+                                @c.Land
+                            }
+                        </td>
                         <td class="text-center">@((c.IsNationalChampion) ? "🏆" : "")</td>
                         <td class="text-end">
                             <a asp-controller="Competitors" asp-action="Edit" asp-route-id="@c.CompetitorId" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)" class="text-muted" title="Bewerken">

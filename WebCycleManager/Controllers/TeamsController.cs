@@ -68,6 +68,7 @@ namespace WebCycleManager.Controllers
                     FirstName = cit.Competitor.FirstName,
                     LastName = cit.Competitor.LastName,
                     Land = cit.Competitor.Country?.CountryNameShort ?? "onbekend",
+                    LandVolledig = cit.Competitor.Country?.CountryNameLong ?? "Onbekend",
                     IsNationalChampion = cit.IsNationalChampion
                 })
                 .OrderBy(c => c.LastName)
