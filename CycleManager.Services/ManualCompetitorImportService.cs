@@ -165,7 +165,7 @@ public sealed class ManualCompetitorImportService : ICompetitorImportService
             throw new FormatException("Het CSV-bestand bevat geen kopregel.");
 
         var delimiter = headerLine.Contains(';') ? ';' : ',';
-        var headers = ParseLine(headerLine, delimiter)
+        var headers = ParseCsvRecord(headerLine, delimiter)
             .Select(NormalizeHeader)
             .ToList();
 
@@ -189,7 +189,7 @@ public sealed class ManualCompetitorImportService : ICompetitorImportService
             if (string.IsNullOrWhiteSpace(line))
                 continue;
 
-            var values = ParseLine(line, delimiter);
+            var values = ParseCsvRecord(line, delimiter);
             var firstName = GetValue(values, firstNameIndex);
             var lastName = GetValue(values, lastNameIndex);
             var countryCode = GetValue(values, countryIndex);
@@ -227,6 +227,15 @@ public sealed class ManualCompetitorImportService : ICompetitorImportService
 
     private static string? GetValue(IReadOnlyList<string> values, int index) =>
         index >= 0 && index < values.Count ? values[index] : null;
+
+    private static List<string> ParseCsvRecord(string line, char delimiter)
+    {
+        var values = ParseLine(line, delimiter);
+        if (values.Count == 1 && values[0].Contains(delimiter))
+            values = ParseLine(values[0], delimiter);
+
+        return values;
+    }
 
     private static List<string> ParseLine(string line, char delimiter)
     {

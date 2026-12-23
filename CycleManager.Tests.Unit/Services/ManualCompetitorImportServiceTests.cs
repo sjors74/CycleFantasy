@@ -45,6 +45,31 @@ public class ManualCompetitorImportServiceTests
         competitor.Country.CountryNameShort.Should().Be("NO");
     }
 
+    [Fact]
+    public async Task ImportCsvAsync_AcceptsRowsWrappedInAnAdditionalQuotePair()
+    {
+        await using var db = CreateContext();
+        db.TeamYear.Add(new TeamYear
+        {
+            TeamYearId = 1,
+            SeasonYearId = 1,
+            SeasonYear = new SeasonYear { SeasonYearId = 1, Year = 2027 },
+            Name = "Test Team"
+        });
+        await db.SaveChangesAsync();
+
+        await using var csv = new MemoryStream(
+            Encoding.UTF8.GetBytes(
+                "\"FirstName;LastName;CountryCode;PcsName;PcsScraperName\"\r\n" +
+                "\"Maurice;\"\"BALLERSTEDT\"\";\"\"DE\"\";\"\"maurice-ballerstedt\"\";\"\"BALLERSTEDT Maurice\"\"\""));
+
+        var result = await new ManualCompetitorImportService(db)
+            .ImportCsvAsync(csv, 1);
+
+        result.Imported.Should().Be(1);
+        (await db.Competitors.SingleAsync()).LastName.Should().Be("BALLERSTEDT");
+    }
+
     private static ApplicationDbContext CreateContext()
     {
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
