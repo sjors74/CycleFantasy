@@ -261,6 +261,33 @@ namespace CycleManager.Tests.Unit.Services
         }
 
         [Fact]
+        public async Task ScrapeCompetitorsAsync_WhenVerificationPageIsShown_ThrowsClearError()
+        {
+            _pageMock
+                .Setup(x => x.GotoAsync(
+                    "https://example.com/team?x=1&snav=name",
+                    It.IsAny<PageGotoOptions>()))
+                .ReturnsAsync(Mock.Of<IResponse>());
+
+            _pageMock
+                .Setup(x => x.TitleAsync())
+                .ReturnsAsync("Verify you are human");
+
+            _pageMock
+                .Setup(x => x.Locator("body").InnerTextAsync())
+                .ReturnsAsync("Checking your browser");
+
+            var act = () => _service.ScrapeCompetitorsAsync(
+                "https://example.com/team",
+                42,
+                2026);
+
+            await act.Should()
+                .ThrowAsync<InvalidOperationException>()
+                .WithMessage("*verificatiepagina*");
+        }
+
+        [Fact]
         public async Task ScrapeCompetitorsAsync_WhenUrlHasQueryStringAndRiderHasNoFlag_UsesAmpersandAndEmptyCountry()
         {
             var rider = new Mock<IElementHandle>();
