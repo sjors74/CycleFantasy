@@ -40,9 +40,13 @@
             <tr>
                 <td>@team.TeamName</td>
                 <td>
-                    @if (!string.IsNullOrEmpty(team.CountryFlag))
+                    @if (!string.IsNullOrWhiteSpace(team.CountryNameShort))
                     {
-                        <span title="@team.CountryNameLong" aria-label="@team.CountryNameLong">@team.CountryFlag</span>
+                        <img src="https://flagcdn.com/24x18/@(team.CountryNameShort.ToLowerInvariant()).png"
+                             alt="@team.CountryNameLong"
+                             title="@team.CountryNameLong"
+                             width="24"
+                             height="18" />
                     }
                     else
                     {
