@@ -12,8 +12,8 @@ namespace CycleManager.Tests.Unit.Manager
     {
         public static List<Team> FakeTeams() => new()
         {
-            new Team { TeamId = 1, CurrentTeamName = "Team A", Country = new Country { CountryNameShort = "NL" } },
-            new Team { TeamId = 2, CurrentTeamName = "Team B", Country = new Country { CountryNameShort = "BE" } }
+            new Team { TeamId = 1, CurrentTeamName = "Team A", Country = new Country { CountryNameShort = "NL", CountryNameLong = "Nederland" } },
+            new Team { TeamId = 2, CurrentTeamName = "Team B", Country = new Country { CountryNameShort = "BE", CountryNameLong = "België" } }
         };
 
         public static Team FakeTeamWithCompetitors(int year) => new()

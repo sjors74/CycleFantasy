@@ -35,6 +35,9 @@ namespace CycleManager.Tests.Unit.Manager
             var viewResult = Assert.IsType<ViewResult>(result);
             var model = Assert.IsAssignableFrom<IEnumerable<TeamViewModel>>(viewResult.Model);
             Assert.Equal(2, model.Count());
+            Assert.Equal("Nederland", model.First().CountryNameLong);
+            Assert.Equal("🇳🇱", model.First().CountryFlag);
+            Assert.Equal("🇧🇪", model.Skip(1).First().CountryFlag);
         }
 
         [Fact]
