@@ -67,7 +67,32 @@ public class ManualCompetitorImportServiceTests
             .ImportCsvAsync(csv, 1);
 
         result.Imported.Should().Be(1);
-        (await db.Competitors.SingleAsync()).LastName.Should().Be("BALLERSTEDT");
+        (await db.Competitors.SingleAsync()).LastName.Should().Be("Ballerstedt");
+    }
+
+    [Fact]
+    public async Task ImportCsvAsync_UsesPcsScraperNameForCompoundLastName()
+    {
+        await using var db = CreateContext();
+        db.TeamYear.Add(new TeamYear
+        {
+            TeamYearId = 1,
+            SeasonYearId = 1,
+            SeasonYear = new SeasonYear { SeasonYearId = 1, Year = 2027 },
+            Name = "Test Team"
+        });
+        await db.SaveChangesAsync();
+
+        await using var csv = new MemoryStream(
+            Encoding.UTF8.GetBytes(
+                "FirstName;LastName;CountryCode;PcsName;PcsScraperName\r\n" +
+                "VYLDER Lindsay;DE;BE;lindsay-de-vylder;DE VYLDER Lindsay"));
+
+        await new ManualCompetitorImportService(db).ImportCsvAsync(csv, 1);
+
+        var competitor = await db.Competitors.SingleAsync();
+        competitor.FirstName.Should().Be("Lindsay");
+        competitor.LastName.Should().Be("de Vylder");
     }
 
     private static ApplicationDbContext CreateContext()
