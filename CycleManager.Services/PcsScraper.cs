@@ -132,10 +132,14 @@ namespace CycleManager.Services
                     Timeout = 60000
                 });
 
-                if (response?.Status >= 400)
+                var responseStatus = response?.Status;
+                if (responseStatus >= 400)
                 {
-                    throw new InvalidOperationException(
-                        $"ProCyclingStats gaf HTTP-status {response.Status} terug voor {nameUrl}.");
+                    _logger.LogWarning(
+                        "ProCyclingStats gaf HTTP-status {Status} terug voor {Url}; " +
+                        "de pagina wordt alsnog gecontroleerd op een afgeronde verificatie.",
+                        responseStatus,
+                        nameUrl);
                 }
 
                 await page.WaitForTimeoutAsync(15000);
@@ -179,7 +183,9 @@ namespace CycleManager.Services
                         var html = await page.ContentAsync();
                         System.IO.File.WriteAllText("pcs_page_debug.html", html);
                         await page.ScreenshotAsync(new PageScreenshotOptions { Path = "pcs_debug.png" });
-                        throw new Exception("Kon teamlist niet vinden (geen tab of li). Debugfiles: pcs_page_debug.html, pcs_debug.png");
+                        throw new Exception(
+                            $"Kon teamlist niet vinden (HTTP-status {responseStatus?.ToString() ?? "onbekend"}; " +
+                            "geen tab of li). Debugfiles: pcs_page_debug.html, pcs_debug.png");
                     }
                 }
 
