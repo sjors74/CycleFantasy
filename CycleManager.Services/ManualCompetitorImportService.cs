@@ -164,7 +164,7 @@ public sealed class ManualCompetitorImportService : ICompetitorImportService
         if (string.IsNullOrWhiteSpace(headerLine))
             throw new FormatException("Het CSV-bestand bevat geen kopregel.");
 
-        var delimiter = headerLine.Contains(';') ? ';' : ',';
+        var delimiter = DetectDelimiter(headerLine);
         var headers = ParseCsvRecord(headerLine, delimiter)
             .Select(NormalizeHeader)
             .ToList();
@@ -232,9 +232,19 @@ public sealed class ManualCompetitorImportService : ICompetitorImportService
     {
         var values = ParseLine(line, delimiter);
         if (values.Count == 1 && values[0].Contains(delimiter))
-            values = ParseLine(values[0], delimiter);
+        {
+            var value = values[0].Replace("\"\"", "\"");
+            values = ParseLine(value, delimiter);
+        }
 
         return values;
+    }
+
+    private static char DetectDelimiter(string line)
+    {
+        var semicolonCount = line.Count(c => c == ';');
+        var commaCount = line.Count(c => c == ',');
+        return semicolonCount >= commaCount ? ';' : ',';
     }
 
     private static List<string> ParseLine(string line, char delimiter)
