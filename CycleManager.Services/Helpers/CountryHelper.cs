@@ -197,16 +197,5 @@
                 : isoCode; // fallback: gewoon de code teruggeven
         }
 
-        public static string GetFlag(string isoCode)
-        {
-            if (string.IsNullOrWhiteSpace(isoCode) || isoCode.Trim().Length != 2)
-                return string.Empty;
-
-            var normalizedCode = isoCode.Trim().ToUpperInvariant();
-            if (normalizedCode.Any(code => code < 'A' || code > 'Z'))
-                return string.Empty;
-
-            return string.Concat(normalizedCode.Select(code => char.ConvertFromUtf32(0x1F1E6 + code - 'A')));
-        }
     }
 }

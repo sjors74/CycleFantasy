@@ -1,5 +1,4 @@
 ﻿using CycleManager.Domain.Models;
-using CycleManager.Services.Helpers;
 using CycleManager.Services.Interfaces;
 using Domain.Models;
 using Microsoft.AspNetCore.Mvc;
@@ -38,7 +37,6 @@ namespace WebCycleManager.Controllers
                     PcsName = team.PcsName,
                     CountryNameShort = team.Country?.CountryNameShort ?? string.Empty,
                     CountryNameLong = team.Country?.CountryNameLong ?? string.Empty,
-                    CountryFlag = CountryHelper.GetFlag(team.Country?.CountryNameShort ?? string.Empty),
                     CompetitorsInTeam = team.TeamYears.FirstOrDefault(ty => ty.SeasonYear.Active)?.CompetitorInTeams.Count ?? 0
                 });
             }
