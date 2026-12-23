@@ -8,6 +8,9 @@
         <a asp-action="Create" class="btn btn-success">
             <i class="bi bi-plus-circle"></i> Maak team aan
         </a>
+        <a asp-controller="CompetitorImport" asp-action="Index" class="btn btn-outline-primary">
+            <i class="bi bi-upload"></i> Importeer renners
+        </a>
         <div class="position-relative d-inline-block">
             <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#confirmImportModal" @(ViewBag.HasUnprocessedScraped ? "" : "disabled")>
                 <i class="bi bi-person-x"></i> Update renners

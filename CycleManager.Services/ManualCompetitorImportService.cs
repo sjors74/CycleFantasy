@@ -1,0 +1,266 @@
+using System.Text;
+using CycleManager.Domain.Dto;
+using CycleManager.Domain.Models;
+using CycleManager.Services.Helpers;
+using CycleManager.Services.Interfaces;
+using Domain.Context;
+using Domain.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace CycleManager.Services;
+
+public sealed class ManualCompetitorImportService : ICompetitorImportService
+{
+    private readonly ApplicationDbContext _db;
+
+    public ManualCompetitorImportService(ApplicationDbContext db)
+    {
+        _db = db;
+    }
+
+    public async Task<CompetitorImportResult> ImportCsvAsync(
+        Stream csvStream,
+        int teamYearId,
+        CancellationToken cancellationToken = default)
+    {
+        if (csvStream == null || !csvStream.CanRead)
+            throw new ArgumentException("Het CSV-bestand kan niet worden gelezen.", nameof(csvStream));
+
+        var teamYear = await _db.TeamYear
+            .Include(ty => ty.CompetitorInTeams)
+            .FirstOrDefaultAsync(ty => ty.TeamYearId == teamYearId, cancellationToken);
+
+        if (teamYear == null)
+            throw new KeyNotFoundException($"Teamjaar {teamYearId} bestaat niet.");
+
+        var records = await ParseCsvAsync(csvStream, cancellationToken);
+        var competitors = await _db.Competitors
+            .Include(c => c.CompetitorInTeams)
+            .ToListAsync(cancellationToken);
+        var countries = await _db.Countries.ToListAsync(cancellationToken);
+
+        var countriesByCode = countries.ToDictionary(
+            c => c.CountryNameShort,
+            StringComparer.OrdinalIgnoreCase);
+        var result = new CompetitorImportResult();
+
+        foreach (var record in records)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var country = GetOrCreateCountry(record.CountryCode, countriesByCode);
+            var competitor = FindCompetitor(competitors, record, country.CountryId);
+
+            if (competitor == null)
+            {
+                competitor = new Competitor
+                {
+                    FirstName = record.FirstName,
+                    LastName = record.LastName,
+                    CountryId = country.CountryId,
+                    PcsName = record.ProfileName ?? string.Empty,
+                    PcsScraperName = record.ExternalName
+                };
+                _db.Competitors.Add(competitor);
+                competitors.Add(competitor);
+                result.Imported++;
+            }
+            else
+            {
+                var changed = false;
+                if (competitor.CountryId != country.CountryId)
+                {
+                    competitor.CountryId = country.CountryId;
+                    changed = true;
+                }
+
+                if (!string.IsNullOrWhiteSpace(record.ProfileName) &&
+                    !string.Equals(competitor.PcsName, record.ProfileName, StringComparison.Ordinal))
+                {
+                    competitor.PcsName = record.ProfileName;
+                    changed = true;
+                }
+
+                if (!string.IsNullOrWhiteSpace(record.ExternalName) &&
+                    !string.Equals(competitor.PcsScraperName, record.ExternalName, StringComparison.Ordinal))
+                {
+                    competitor.PcsScraperName = record.ExternalName;
+                    changed = true;
+                }
+
+                if (changed)
+                    result.Updated++;
+            }
+
+            if (!teamYear.CompetitorInTeams.Any(cit => cit.CompetitorId == competitor.CompetitorId))
+            {
+                teamYear.CompetitorInTeams.Add(new CompetitorInTeam
+                {
+                    Competitor = competitor,
+                    TeamYear = teamYear
+                });
+                result.Linked++;
+            }
+        }
+
+        await _db.SaveChangesAsync(cancellationToken);
+        return result;
+    }
+
+    private static Competitor? FindCompetitor(
+        IEnumerable<Competitor> competitors,
+        CyclingCompetitorRecord record,
+        int countryId)
+    {
+        if (!string.IsNullOrWhiteSpace(record.ProfileName))
+        {
+            var byProfile = competitors.FirstOrDefault(c =>
+                string.Equals(c.PcsName, record.ProfileName, StringComparison.OrdinalIgnoreCase));
+            if (byProfile != null)
+                return byProfile;
+        }
+
+        if (!string.IsNullOrWhiteSpace(record.ExternalName))
+        {
+            var byExternalName = competitors.FirstOrDefault(c =>
+                string.Equals(c.PcsScraperName, record.ExternalName, StringComparison.OrdinalIgnoreCase));
+            if (byExternalName != null)
+                return byExternalName;
+        }
+
+        return competitors.FirstOrDefault(c =>
+            string.Equals(c.FirstName, record.FirstName, StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(c.LastName, record.LastName, StringComparison.OrdinalIgnoreCase) &&
+            c.CountryId == countryId);
+    }
+
+    private Country GetOrCreateCountry(
+        string countryCode,
+        IDictionary<string, Country> countriesByCode)
+    {
+        var normalizedCode = countryCode.Trim().ToUpperInvariant();
+        if (string.IsNullOrWhiteSpace(normalizedCode))
+            throw new FormatException("Elke rij moet een landcode bevatten.");
+
+        if (countriesByCode.TryGetValue(normalizedCode, out var existing))
+            return existing;
+
+        var country = new Country
+        {
+            CountryNameShort = normalizedCode,
+            CountryNameLong = CountryHelper.GetName(normalizedCode)
+        };
+        _db.Countries.Add(country);
+        countriesByCode[normalizedCode] = country;
+        return country;
+    }
+
+    private static async Task<IReadOnlyCollection<CyclingCompetitorRecord>> ParseCsvAsync(
+        Stream stream,
+        CancellationToken cancellationToken)
+    {
+        using var reader = new StreamReader(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, leaveOpen: true);
+        var headerLine = await reader.ReadLineAsync(cancellationToken);
+        if (string.IsNullOrWhiteSpace(headerLine))
+            throw new FormatException("Het CSV-bestand bevat geen kopregel.");
+
+        var delimiter = headerLine.Contains(';') ? ';' : ',';
+        var headers = ParseLine(headerLine, delimiter)
+            .Select(NormalizeHeader)
+            .ToList();
+
+        var firstNameIndex = FindHeader(headers, "firstname", "voornaam");
+        var lastNameIndex = FindHeader(headers, "lastname", "achternaam");
+        var countryIndex = FindHeader(headers, "countrycode", "country", "land", "landcode");
+        var externalNameIndex = FindHeader(headers, "pcsscrapername", "externalname", "scrapername");
+        var profileNameIndex = FindHeader(headers, "pcsname", "profilename", "profile");
+
+        if (firstNameIndex < 0 || lastNameIndex < 0 || countryIndex < 0)
+            throw new FormatException(
+                "De CSV moet de kolommen FirstName, LastName en CountryCode bevatten.");
+
+        var records = new List<CyclingCompetitorRecord>();
+        var lineNumber = 1;
+        string? line;
+        while ((line = await reader.ReadLineAsync(cancellationToken)) != null)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            lineNumber++;
+            if (string.IsNullOrWhiteSpace(line))
+                continue;
+
+            var values = ParseLine(line, delimiter);
+            var firstName = GetValue(values, firstNameIndex);
+            var lastName = GetValue(values, lastNameIndex);
+            var countryCode = GetValue(values, countryIndex);
+
+            if (string.IsNullOrWhiteSpace(firstName) ||
+                string.IsNullOrWhiteSpace(lastName) ||
+                string.IsNullOrWhiteSpace(countryCode))
+            {
+                throw new FormatException($"Rij {lineNumber} mist voornaam, achternaam of landcode.");
+            }
+
+            records.Add(new CyclingCompetitorRecord(
+                firstName.Trim(),
+                lastName.Trim(),
+                countryCode.Trim(),
+                GetValue(values, externalNameIndex)?.Trim(),
+                GetValue(values, profileNameIndex)?.Trim()));
+        }
+
+        return records;
+    }
+
+    private static int FindHeader(IReadOnlyList<string> headers, params string[] names)
+    {
+        for (var i = 0; i < headers.Count; i++)
+        {
+            if (names.Contains(headers[i], StringComparer.OrdinalIgnoreCase))
+                return i;
+        }
+        return -1;
+    }
+
+    private static string NormalizeHeader(string value) =>
+        new string(value.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+
+    private static string? GetValue(IReadOnlyList<string> values, int index) =>
+        index >= 0 && index < values.Count ? values[index] : null;
+
+    private static List<string> ParseLine(string line, char delimiter)
+    {
+        var values = new List<string>();
+        var value = new StringBuilder();
+        var quoted = false;
+
+        for (var i = 0; i < line.Length; i++)
+        {
+            var character = line[i];
+            if (character == '"')
+            {
+                if (quoted && i + 1 < line.Length && line[i + 1] == '"')
+                {
+                    value.Append('"');
+                    i++;
+                }
+                else
+                {
+                    quoted = !quoted;
+                }
+            }
+            else if (character == delimiter && !quoted)
+            {
+                values.Add(value.ToString());
+                value.Clear();
+            }
+            else
+            {
+                value.Append(character);
+            }
+        }
+
+        values.Add(value.ToString());
+        return values;
+    }
+}

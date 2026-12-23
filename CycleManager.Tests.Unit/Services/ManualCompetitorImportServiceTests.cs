@@ -1,0 +1,55 @@
+using CycleManager.Domain.Models;
+using CycleManager.Services;
+using Domain.Context;
+using Domain.Models;
+using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
+using System.Text;
+
+namespace CycleManager.Tests.Unit.Services;
+
+public class ManualCompetitorImportServiceTests
+{
+    [Fact]
+    public async Task ImportCsvAsync_CreatesCompetitorAndTeamLink()
+    {
+        await using var db = CreateContext();
+        var season = new SeasonYear { SeasonYearId = 1, Year = 2027, Active = true };
+        var teamYear = new TeamYear
+        {
+            TeamYearId = 1,
+            SeasonYearId = season.SeasonYearId,
+            SeasonYear = season,
+            Name = "Test Team"
+        };
+        db.SeasonYears.Add(season);
+        db.TeamYear.Add(teamYear);
+        await db.SaveChangesAsync();
+
+        await using var csv = new MemoryStream(
+            Encoding.UTF8.GetBytes(
+                "FirstName;LastName;CountryCode;PcsName;PcsScraperName\r\n" +
+                "Jonas;Abrahamsen;NO;jonas-abrahamsen;ABRAHAMSEN Jonas"));
+
+        var result = await new ManualCompetitorImportService(db)
+            .ImportCsvAsync(csv, teamYear.TeamYearId);
+
+        result.Imported.Should().Be(1);
+        result.Linked.Should().Be(1);
+        (await db.Competitors.CountAsync()).Should().Be(1);
+        (await db.CompetitorInTeams.CountAsync()).Should().Be(1);
+
+        var competitor = await db.Competitors.SingleAsync();
+        competitor.PcsName.Should().Be("jonas-abrahamsen");
+        competitor.PcsScraperName.Should().Be("ABRAHAMSEN Jonas");
+        competitor.Country.CountryNameShort.Should().Be("NO");
+    }
+
+    private static ApplicationDbContext CreateContext()
+    {
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        return new ApplicationDbContext(options);
+    }
+}
