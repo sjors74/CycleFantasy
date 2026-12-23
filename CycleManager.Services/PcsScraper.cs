@@ -101,7 +101,19 @@ namespace CycleManager.Services
         {
             var competitors = new List<ScrapedCompetitor>();
 
-            var context = await _browser.NewContextAsync();
+            var context = await _browser.NewContextAsync(new()
+            {
+                UserAgent =
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) " +
+                    "AppleWebKit/537.36 (KHTML, like Gecko) " +
+                    "Chrome/124.0.0.0 Safari/537.36",
+                ViewportSize = new ViewportSize
+                {
+                    Width = 1920,
+                    Height = 1080
+                },
+                Locale = "nl-NL"
+            });
             var page = await context.NewPageAsync();
 
             try
@@ -114,18 +126,24 @@ namespace CycleManager.Services
 
                 _logger.LogInformation("Name url: {Url}", nameUrl);
 
-                await page.GotoAsync(nameUrl, new()
+                var response = await page.GotoAsync(nameUrl, new()
                 {
-                    WaitUntil = WaitUntilState.DOMContentLoaded
+                    WaitUntil = WaitUntilState.DOMContentLoaded,
+                    Timeout = 60000
                 });
 
-                await page.WaitForTimeoutAsync(8000);
-
-                if ((await page.TitleAsync()).Contains("Just a moment"))
+                if (response?.Status >= 400)
                 {
-                    _logger.LogWarning("Cloudflare challenge still active.");
                     throw new InvalidOperationException(
-                        "ProCyclingStats blokkeert het scrapen met een Cloudflare-controle ('Just a moment...'). " +
+                        $"ProCyclingStats gaf HTTP-status {response.Status} terug voor {nameUrl}.");
+                }
+
+                await page.WaitForTimeoutAsync(15000);
+
+                if (await IsVerificationPageAsync(page))
+                {
+                    throw new InvalidOperationException(
+                        "ProCyclingStats toont een verificatiepagina en blokkeert het scrapen. " +
                         "Probeer het later opnieuw of vanaf een ander netwerk/IP.");
                 }
 
@@ -141,7 +159,7 @@ namespace CycleManager.Services
                     await page.WaitForSelectorAsync(liSelector, new()
                     {
                         State = WaitForSelectorState.Attached,
-                        Timeout = 10000
+                        Timeout = 30000
                     });
                 }
                 catch (PlaywrightException)
@@ -153,7 +171,7 @@ namespace CycleManager.Services
                     {
                         await tab.ClickAsync();
                         await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-                        await page.WaitForSelectorAsync(liSelector, new() { Timeout = 10000 });
+                        await page.WaitForSelectorAsync(liSelector, new() { Timeout = 30000 });
                     }
                     else
                     {
@@ -209,6 +227,20 @@ namespace CycleManager.Services
                 await page.CloseAsync();
                 await context.CloseAsync();
             }
+        }
+
+        private static async Task<bool> IsVerificationPageAsync(IPage page)
+        {
+            var title = await page.TitleAsync();
+            var body = await page.Locator("body").InnerTextAsync();
+            var content = $"{title}\n{body}";
+
+            return content.Contains("Just a moment", StringComparison.OrdinalIgnoreCase) ||
+                   content.Contains("Verify you are human", StringComparison.OrdinalIgnoreCase) ||
+                   content.Contains("Verifying you are human", StringComparison.OrdinalIgnoreCase) ||
+                   content.Contains("Checking your browser", StringComparison.OrdinalIgnoreCase) ||
+                   content.Contains("security verification", StringComparison.OrdinalIgnoreCase) ||
+                   content.Contains("Cloudflare", StringComparison.OrdinalIgnoreCase);
         }
 
         public async Task<List<ScrapedStageResult>> ScrapeStageResultsAsync(string url, int topN, int eventId)
