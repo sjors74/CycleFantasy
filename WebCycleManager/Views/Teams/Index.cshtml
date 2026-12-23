@@ -39,7 +39,16 @@
         {
             <tr>
                 <td>@team.TeamName</td>
-                <td>@team.CountryNameShort</td>
+                <td>
+                    @if (!string.IsNullOrEmpty(team.CountryFlag))
+                    {
+                        <span title="@team.CountryNameLong" aria-label="@team.CountryNameLong">@team.CountryFlag</span>
+                    }
+                    else
+                    {
+                        @team.CountryNameShort
+                    }
+                </td>
                 <td>@team.CompetitorsInTeam</td>
                 <td>@team.PcsName</td>
                 <td>
