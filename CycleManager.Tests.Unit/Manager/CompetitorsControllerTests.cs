@@ -323,6 +323,31 @@ namespace CycleManager.Tests.Unit.Manager
         }
 
         [Fact]
+        public async Task Create_Post_ExistingCompetitor_UpdatesPcsName()
+        {
+            var model = TestDataFactory.CreateValidCreateCompetitorViewModel();
+            model.CompetitorId = 0;
+            model.PcsName = "jonas-abrahamsen";
+
+            var competitor = TestDataFactory.CreateCompetitor();
+            competitor.PcsName = string.Empty;
+
+            _competitorServiceMock
+                .Setup(s => s.GetCompetitorByName(model.FirstName!, model.LastName!, model.CountryId))
+                .ReturnsAsync(competitor);
+            _competitorServiceMock
+                .Setup(s => s.CheckCompetitorInTeam(competitor.CompetitorId, model.TeamYearId!.Value))
+                .ReturnsAsync(false);
+
+            var result = await _controller.Create(model);
+
+            Assert.IsType<RedirectToActionResult>(result);
+            _competitorServiceMock.Verify(
+                s => s.Update(It.Is<Competitor>(c => c.PcsName == "jonas-abrahamsen")),
+                Times.Once);
+        }
+
+        [Fact]
         public async Task Create_Post_ExistingCompetitor_CreatesCompetitorInTeam_AndRedirects()
         {
             // Arrange
@@ -558,6 +583,37 @@ namespace CycleManager.Tests.Unit.Manager
             _competitorServiceMock.Verify(
                 s => s.CreateCompetitorInTeam(It.IsAny<CompetitorInTeam>()),
                 Times.Once);
+        }
+
+        [Fact]
+        public async Task Create_Post_NewCompetitor_SavesPcsName()
+        {
+            var model = TestDataFactory.CreateValidCreateCompetitorViewModel();
+            model.CompetitorId = 0;
+            model.FirstName = "Jonas";
+            model.LastName = "Abrahamsen";
+            model.PcsName = "jonas-abrahamsen";
+
+            _seasonYearServiceMock
+                .Setup(s => s.GetByIdAsync(model.SeasonYearId))
+                .ReturnsAsync(new SeasonYear { SeasonYearId = model.SeasonYearId, Year = 2025, Active = true });
+            _teamServiceMock
+                .Setup(s => s.GetTeamYears(model.SeasonYearId))
+                .ReturnsAsync(new List<TeamYearDto>());
+            _countryServiceMock
+                .Setup(s => s.GetAll())
+                .ReturnsAsync(new List<Country>());
+            _competitorServiceMock
+                .Setup(s => s.GetCompetitorByName(model.FirstName, model.LastName, model.CountryId))
+                .ReturnsAsync((Competitor?)null);
+            _competitorServiceMock
+                .Setup(s => s.CheckCompetitorInTeam(It.IsAny<int>(), model.TeamYearId!.Value))
+                .ReturnsAsync(false);
+
+            await _controller.Create(model);
+
+            _competitorServiceMock.Verify(s => s.Create(It.Is<Competitor>(c =>
+                c.PcsName == "jonas-abrahamsen")), Times.Once);
         }
 
         [Fact]

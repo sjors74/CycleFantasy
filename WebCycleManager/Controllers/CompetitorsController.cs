@@ -236,6 +236,12 @@ namespace WebCycleManager.Controllers
                     };
                     await _competitorService.Create(competitor);
                 }
+                else if (!string.IsNullOrWhiteSpace(model.PcsName) &&
+                         !string.Equals(competitor.PcsName, model.PcsName, StringComparison.Ordinal))
+                {
+                    competitor.PcsName = model.PcsName;
+                    await _competitorService.Update(competitor);
+                }
             }
             bool alreadyExists = await _competitorService.CheckCompetitorInTeam(competitor.CompetitorId, model.TeamYearId!.Value);
             if (!alreadyExists)
