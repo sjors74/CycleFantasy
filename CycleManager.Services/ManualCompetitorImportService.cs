@@ -50,13 +50,14 @@ public sealed class ManualCompetitorImportService : ICompetitorImportService
 
             var country = GetOrCreateCountry(record.CountryCode, countriesByCode);
             var competitor = FindCompetitor(competitors, record, country.CountryId);
+            var (firstName, lastName) = GetCompetitorName(record);
 
             if (competitor == null)
             {
                 competitor = new Competitor
                 {
-                    FirstName = record.FirstName,
-                    LastName = record.LastName,
+                    FirstName = firstName,
+                    LastName = lastName,
                     CountryId = country.CountryId,
                     PcsName = record.ProfileName ?? string.Empty,
                     PcsScraperName = record.ExternalName
@@ -68,6 +69,18 @@ public sealed class ManualCompetitorImportService : ICompetitorImportService
             else
             {
                 var changed = false;
+                if (!string.Equals(competitor.FirstName, firstName, StringComparison.Ordinal))
+                {
+                    competitor.FirstName = firstName;
+                    changed = true;
+                }
+
+                if (!string.Equals(competitor.LastName, lastName, StringComparison.Ordinal))
+                {
+                    competitor.LastName = lastName;
+                    changed = true;
+                }
+
                 if (competitor.CountryId != country.CountryId)
                 {
                     competitor.CountryId = country.CountryId;
@@ -105,6 +118,20 @@ public sealed class ManualCompetitorImportService : ICompetitorImportService
 
         await _db.SaveChangesAsync(cancellationToken);
         return result;
+    }
+
+    private static (string FirstName, string LastName) GetCompetitorName(
+        CyclingCompetitorRecord record)
+    {
+        if (!string.IsNullOrWhiteSpace(record.ExternalName))
+        {
+            var (firstName, lastName) = SplitNamesHelper.SplitName(record.ExternalName);
+            return (
+                SplitNamesHelper.FormatName(firstName),
+                SplitNamesHelper.FormatName(lastName));
+        }
+
+        return (record.FirstName, record.LastName);
     }
 
     private static Competitor? FindCompetitor(
