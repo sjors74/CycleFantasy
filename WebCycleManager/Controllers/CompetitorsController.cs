@@ -58,7 +58,8 @@ namespace WebCycleManager.Controllers
 
             var pageSize = ConfigurationConstants.PageSize;
 
-            var competitors = await _competitorService.GetAllCompetitors(selectedSeasonYearId);
+            var competitors = await _competitorService
+                .GetAllCompetitorsIncludingUnassigned(selectedSeasonYearId);
 
             if (!string.IsNullOrEmpty(searchString))
             {

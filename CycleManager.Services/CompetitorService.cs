@@ -70,6 +70,11 @@ namespace CycleManager.Services
             return await _competitorRepository.GetAllCompetitors(seasonYearId);
         }
 
+        public async Task<List<CompetitorDto>> GetAllCompetitorsIncludingUnassigned(int seasonYearId)
+        {
+            return await _competitorRepository.GetAllCompetitorsIncludingUnassigned(seasonYearId);
+        }
+
         public Task<List<SeasonYearDto>> GetAvailableYears()
         {
             return _competitorRepository.GetAvailableSeasonYears();
