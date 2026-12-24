@@ -37,6 +37,30 @@ namespace CycleManager.Services
             await _teamRepository.SaveChangesAsync();
         }
 
+        public async Task EnsureTeamYearsForSeasonAsync(int seasonYearId, int year)
+        {
+            var teams = await _teamRepository.GetAllTeams();
+            var changed = false;
+
+            foreach (var team in teams)
+            {
+                if (team.TeamYears.Any(ty => ty.SeasonYearId == seasonYearId))
+                    continue;
+
+                team.TeamYears.Add(new TeamYear
+                {
+                    TeamId = team.TeamId,
+                    SeasonYearId = seasonYearId,
+                    Year = year,
+                    Name = team.CurrentTeamName
+                });
+                changed = true;
+            }
+
+            if (changed)
+                await _teamRepository.SaveChangesAsync();
+        }
+
         public async Task<int> CountUnprocessedScrapedCompetitors()
         {
             return await _teamRepository.CountUnprocessedScrapedCompetitors();
