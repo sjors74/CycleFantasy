@@ -61,7 +61,19 @@
                         <tr>
                             <td>@item.FirstName</td>
                             <td>@item.LastName</td>
-                            <td style="width:80px;">@(item.CountryShort ?? "onbekend")</td>
+                            <td style="width:80px;">
+                                @if (!string.IsNullOrWhiteSpace(item.CountryShort))
+                                {
+                                    <img src="https://flagcdn.com/24x18/@(item.CountryShort.ToLowerInvariant()).png"
+                                         alt="@item.CountryLong"
+                                         title="@item.CountryLong"
+                                         style="width:24px;height:18px;object-fit:cover;" />
+                                }
+                                else
+                                {
+                                    <span>onbekend</span>
+                                }
+                            </td>
                             <td class="text-end">
                                <div class="btn-group" role="group">
                                     <a asp-action="Edit" asp-route-id="@item.CompetitorId"

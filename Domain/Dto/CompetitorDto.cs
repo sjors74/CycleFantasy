@@ -11,6 +11,7 @@ namespace Domain.Dto
         public string PcsName { get; set; } = string.Empty;
         public string? ScraperName { get; set; }
         public string CountryShort { get; set; } = string.Empty;
+        public string CountryLong { get; set; } = string.Empty;
         public string EventNumber { get; set; } = string.Empty;
         public int Punten { get; set; }
         public bool InSelectie { get; set; } = false;
