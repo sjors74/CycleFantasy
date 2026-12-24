@@ -113,7 +113,7 @@ namespace WebCycleManager.Controllers
         }
 
         // GET: Competitors/Create
-        public async Task<IActionResult> Create(int? seasonYearId)
+        public async Task<IActionResult> Create(int? seasonYearId, int? competitorId = null)
         {
             var seasonYears = await _seasonYearService.GetAllAsync();
 
@@ -135,12 +135,24 @@ namespace WebCycleManager.Controllers
             
             var vm = new CreateCompetitorViewModel
             {
-                CompetitorId = 0,
+                CompetitorId = competitorId ?? 0,
                 SeasonYearId = selectedSeasonYearId,
                 SeasonYear = selectedSeason.Year,
                 Teams = teams,
                 Countries = countries
             };
+
+            if (competitorId is > 0)
+            {
+                var competitor = await _competitorService.GetCompetitorById(competitorId.Value);
+                if (competitor == null)
+                    return NotFound();
+
+                vm.FirstName = competitor.FirstName;
+                vm.LastName = competitor.LastName;
+                vm.PcsName = competitor.PcsName;
+                vm.CountryId = competitor.CountryId;
+            }
 
             return View(vm);
         }

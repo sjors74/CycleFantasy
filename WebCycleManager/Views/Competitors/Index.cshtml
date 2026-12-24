@@ -69,6 +69,16 @@
                                        class="btn btn-sm btn-outline-primary" title="Bewerken">
                                            <i class="bi bi-pencil-square"></i>
                                     </a>
+                                    @if (!item.Teams.Any())
+                                    {
+                                        <a asp-action="Create"
+                                           asp-route-seasonYearId="@Model.SelectedSeasonYearId"
+                                           asp-route-competitorId="@item.CompetitorId"
+                                           class="btn btn-sm btn-outline-success"
+                                           title="Aan team toewijzen">
+                                            <i class="bi bi-person-plus"></i>
+                                        </a>
+                                    }
                                     <a asp-action="Delete" asp-route-id="@item.CompetitorId"
                                         class="btn btn-sm btn-outline-danger" title="Verwijderen">
                                             <i class="bi bi-trash"></i>

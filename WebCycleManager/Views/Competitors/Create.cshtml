@@ -1,6 +1,6 @@
 ﻿    @model CreateCompetitorViewModel
 
-    <h2>Nieuwe renner toevoegen aan team </h2>
+    <h2>@(Model.CompetitorId > 0 ? "Renner aan team toewijzen" : "Nieuwe renner toevoegen aan team")</h2>
     <hr />
     <div class="row">
         <div class="col-md-6">
@@ -8,7 +8,14 @@
                 @Html.AntiForgeryToken()
                 <input type="hidden" asp-for="CompetitorId" />
                 <input type="hidden" asp-for="SeasonYearId" />
-                <h4>Nieuwe renner gegevens</h4>
+                @if (Model.CompetitorId > 0)
+                {
+                    <p class="text-muted">De bestaande renner wordt aan het geselecteerde team en seizoen gekoppeld.</p>
+                }
+                else
+                {
+                    <h4>Nieuwe renner gegevens</h4>
+                }
                 <div class="form-group mb-2">
                     <label asp-for="FirstName" class="control-label"></label>
                     <input asp-for="FirstName" class="form-control" />
