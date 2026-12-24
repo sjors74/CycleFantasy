@@ -64,6 +64,48 @@ namespace CycleManager.Tests.Unit.Services
         }
 
         [Fact]
+        public async Task RemoveCompetitorFromTeamAsync_RemovesOnlyTeamRelationship()
+        {
+            var relationship = new CompetitorInTeam
+            {
+                Id = 42,
+                CompetitorId = 123,
+                TeamYearId = 2027
+            };
+
+            _competitorInTeamRepositoryMock
+                .Setup(x => x.GetByCompetitorAndTeamYearAsync(123, 2027))
+                .ReturnsAsync(relationship);
+
+            await _service.RemoveCompetitorFromTeamAsync(123, 2027);
+
+            _competitorInTeamRepositoryMock.Verify(x => x.Remove(relationship), Times.Once);
+            _competitorInTeamRepositoryMock.Verify(x => x.SaveChangesAsync(), Times.Once);
+            _competitorRepositoryMock.Verify(
+                x => x.Remove(It.IsAny<Competitor>()),
+                Times.Never);
+            _competitorRepositoryMock.Verify(
+                x => x.SaveChangesAsync(),
+                Times.Never);
+        }
+
+        [Fact]
+        public async Task RemoveCompetitorFromTeamAsync_WhenRelationshipDoesNotExist_Throws()
+        {
+            _competitorInTeamRepositoryMock
+                .Setup(x => x.GetByCompetitorAndTeamYearAsync(123, 2027))
+                .ReturnsAsync((CompetitorInTeam?)null);
+
+            var act = () => _service.RemoveCompetitorFromTeamAsync(123, 2027);
+
+            await act.Should()
+                .ThrowAsync<KeyNotFoundException>();
+            _competitorInTeamRepositoryMock.Verify(
+                x => x.SaveChangesAsync(),
+                Times.Never);
+        }
+
+        [Fact]
         public async Task UpdateCompetitorWithTeam_UpdatesCompetitorAndExistingTeam()
         {
             var competitor = new Competitor

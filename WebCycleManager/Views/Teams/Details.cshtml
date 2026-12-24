@@ -67,6 +67,14 @@
                             <a asp-controller="Competitors" asp-action="Edit" asp-route-id="@c.CompetitorId" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)" class="text-muted" title="Bewerken">
                                 <i class="bi bi-pencil"></i>
                             </a>
+                            <a asp-action="RemoveCompetitor"
+                               asp-route-teamId="@Model.TeamId"
+                               asp-route-competitorId="@c.CompetitorId"
+                               asp-route-year="@Model.SelectedYear"
+                               class="text-danger ms-2"
+                               title="Verwijder uit team">
+                                <i class="bi bi-trash"></i>
+                            </a>
                         </td>
                     </tr>
                 }
@@ -111,6 +119,14 @@
                         <td class="text-end">
                             <a asp-controller="Competitors" asp-action="Edit" asp-route-id="@c.CompetitorId" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)" class="text-muted" title="Bewerken">
                                 <i class="bi bi-pencil"></i>
+                            </a>
+                            <a asp-action="RemoveCompetitor"
+                               asp-route-teamId="@Model.TeamId"
+                               asp-route-competitorId="@c.CompetitorId"
+                               asp-route-year="@Model.SelectedYear"
+                               class="text-danger ms-2"
+                               title="Verwijder uit team">
+                                <i class="bi bi-trash"></i>
                             </a>
                         </td>
                     </tr>

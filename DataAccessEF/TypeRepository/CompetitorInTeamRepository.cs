@@ -18,5 +18,15 @@ namespace DataAccessEF.TypeRepository
                 .AnyAsync(cit => cit.CompetitorId == competitorId
                 && cit.TeamYearId == teamYearId);
         }
+
+        public async Task<CompetitorInTeam?> GetByCompetitorAndTeamYearAsync(
+            int competitorId,
+            int teamYearId)
+        {
+            return await context.CompetitorInTeams
+                .FirstOrDefaultAsync(cit =>
+                    cit.CompetitorId == competitorId &&
+                    cit.TeamYearId == teamYearId);
+        }
     }
 }

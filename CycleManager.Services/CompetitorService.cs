@@ -127,6 +127,18 @@ namespace CycleManager.Services
             return await _competitorInTeamRepository.CheckCompetitorInTeam(competitorId, teamYearId);
         }
 
+        public async Task RemoveCompetitorFromTeamAsync(int competitorId, int teamYearId)
+        {
+            var competitorInTeam = await _competitorInTeamRepository
+                .GetByCompetitorAndTeamYearAsync(competitorId, teamYearId);
+
+            if (competitorInTeam == null)
+                throw new KeyNotFoundException("De renner is niet aan dit team en seizoen gekoppeld.");
+
+            _competitorInTeamRepository.Remove(competitorInTeam);
+            await _competitorInTeamRepository.SaveChangesAsync();
+        }
+
         public IQueryable<Competitor> GetCompetitorsByTerm(string term)
         {
             return _competitorRepository.GetCompetitorsByTerm(term);

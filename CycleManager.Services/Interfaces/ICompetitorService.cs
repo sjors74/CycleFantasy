@@ -63,6 +63,7 @@ namespace CycleManager.Services.Interfaces
         Task<List<SeasonYearDto>> GetAvailableYears();
         Task<Competitor?> GetCompetitorByName(string firstName, string lastName, int countryId);
         Task<bool> CheckCompetitorInTeam(int competitorId, int teamYearId);
+        Task RemoveCompetitorFromTeamAsync(int competitorId, int teamYearId);
         IQueryable<Competitor> GetCompetitorsByTerm(string term);
         Task UpdateCompetitorWithTeam(CompetitorEditDto dto);
         Task<CompetitorEditDto?> GetCompetitorForEdit(int competitorId);
