@@ -8,6 +8,7 @@ namespace Domain.Interfaces
     public interface ICompetitorRepository : IGenericRepository<Competitor> 
     {
         Task<List<CompetitorDto>> GetAllCompetitors(int year);
+        Task<List<CompetitorDto>> GetAllCompetitorsIncludingUnassigned(int year);
         Task<Competitor?> GetByCompetitorId(int competitorId);
         Task<IEnumerable<CompetitorInTeamDto>> GetByTeamId(int teamId);
         Task<int> GetCompetitorsByCountry(int countryId);

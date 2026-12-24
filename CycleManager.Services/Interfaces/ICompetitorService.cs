@@ -26,6 +26,7 @@ namespace CycleManager.Services.Interfaces
         /// </summary>
         /// <returns></returns>
         Task<List<CompetitorDto>> GetAllCompetitors(int seasonYearId);
+        Task<List<CompetitorDto>> GetAllCompetitorsIncludingUnassigned(int seasonYearId);
 
         /// <summary>
         /// Create a new competitor and save it

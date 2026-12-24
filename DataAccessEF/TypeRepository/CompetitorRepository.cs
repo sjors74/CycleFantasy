@@ -47,6 +47,35 @@ namespace DataAccessEF.TypeRepository
             return competitors;
         }
 
+        public async Task<List<CompetitorDto>> GetAllCompetitorsIncludingUnassigned(int seasonYearId)
+        {
+            return await context.Competitors
+                .Select(c => new CompetitorDto
+                {
+                    CompetitorId = c.CompetitorId,
+                    FirstName = c.FirstName,
+                    LastName = c.LastName,
+                    PcsName = c.PcsName,
+                    ScraperName = c.PcsScraperName,
+                    CountryShort = c.Country!.CountryNameShort,
+                    Teams = c.CompetitorInTeams
+                        .Where(cit => cit.TeamYear.SeasonYearId == seasonYearId)
+                        .Select(cit => new CompetitorInTeamDto
+                        {
+                            CompetitorInTeamId = cit.Id,
+                            TeamId = cit.TeamYear.TeamId,
+                            TeamYearId = cit.TeamYearId,
+                            TeamName = cit.TeamYear.Name,
+                            SeasonYearId = cit.TeamYear.SeasonYearId,
+                            Year = cit.TeamYear.SeasonYear.Year,
+                            IsNationalChampion = cit.IsNationalChampion
+                        })
+                        .ToList()
+                })
+                .AsNoTracking()
+                .ToListAsync();
+        }
+
         public async Task<Competitor?> GetByCompetitorId(int competitorId)
         {
             var competitor = await context.Competitors

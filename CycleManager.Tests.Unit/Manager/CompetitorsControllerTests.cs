@@ -64,7 +64,7 @@ namespace CycleManager.Tests.Unit.Manager
                         Active = true
                     } 
                 });
-            _competitorServiceMock.Setup(s => s.GetAllCompetitors(It.IsAny<int>()))
+            _competitorServiceMock.Setup(s => s.GetAllCompetitorsIncludingUnassigned(It.IsAny<int>()))
                                   .ReturnsAsync(competitors);
 
             // Act
@@ -98,7 +98,7 @@ namespace CycleManager.Tests.Unit.Manager
                 });
 
             _competitorServiceMock
-                .Setup(s => s.GetAllCompetitors(1))
+                .Setup(s => s.GetAllCompetitorsIncludingUnassigned(1))
                 .ReturnsAsync(competitors);
 
             // Act
@@ -168,7 +168,7 @@ namespace CycleManager.Tests.Unit.Manager
                 });
 
             _competitorServiceMock
-                .Setup(s => s.GetAllCompetitors(1))
+                .Setup(s => s.GetAllCompetitorsIncludingUnassigned(1))
                 .ReturnsAsync(competitors);
 
             // Act
