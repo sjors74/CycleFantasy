@@ -26,6 +26,7 @@ namespace DataAccessEF.TypeRepository
                     PcsName = c.PcsName,
                     ScraperName = c.PcsScraperName,
                     CountryShort = c.Country!.CountryNameShort,
+                    CountryLong = c.Country!.CountryNameLong,
 
                     Teams = c.CompetitorInTeams
                         .Where(cit => cit.TeamYear.SeasonYearId == seasonYearId)
@@ -58,6 +59,7 @@ namespace DataAccessEF.TypeRepository
                     PcsName = c.PcsName,
                     ScraperName = c.PcsScraperName,
                     CountryShort = c.Country!.CountryNameShort,
+                    CountryLong = c.Country!.CountryNameLong,
                     Teams = c.CompetitorInTeams
                         .Where(cit => cit.TeamYear.SeasonYearId == seasonYearId)
                         .Select(cit => new CompetitorInTeamDto
