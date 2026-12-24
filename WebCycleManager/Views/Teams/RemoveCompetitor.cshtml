@@ -1,0 +1,38 @@
+@model WebCycleManager.Models.RemoveCompetitorViewModel
+
+<h1 class="mb-4">Verwijder renner uit team</h1>
+
+<div class="alert alert-warning">
+    <h4 class="alert-heading">Weet je het zeker?</h4>
+    <p>
+        De renner wordt verwijderd uit dit team voor seizoen @Model.Year.
+        De renner zelf blijft behouden in CycleFantasy.
+    </p>
+    <hr />
+    <dl class="row mb-0">
+        <dt class="col-sm-3">Renner</dt>
+        <dd class="col-sm-9">@Model.CompetitorName</dd>
+        <dt class="col-sm-3">Team</dt>
+        <dd class="col-sm-9">@Model.TeamName (@Model.Year)</dd>
+    </dl>
+</div>
+
+<form asp-action="RemoveCompetitor" method="post" class="mt-3">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="TeamId" />
+    <input type="hidden" asp-for="TeamYearId" />
+    <input type="hidden" asp-for="CompetitorId" />
+    <input type="hidden" asp-for="Year" />
+    <input type="hidden" asp-for="TeamName" />
+    <input type="hidden" asp-for="CompetitorName" />
+
+    <div class="d-flex justify-content-between">
+        <a asp-action="Details"
+           asp-route-id="@Model.TeamId"
+           asp-route-year="@Model.Year"
+           class="btn btn-outline-secondary">Annuleren</a>
+        <button type="submit" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Verwijder uit team
+        </button>
+    </div>
+</form>

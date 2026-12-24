@@ -21,6 +21,17 @@ namespace CycleManager.Tests.Unit.Manager
             TeamId = 1,
             CurrentTeamName = "TestTeam",
             Country = new Country { CountryNameShort = "NL" },
+            TeamYears = new List<TeamYear>
+            {
+                new()
+                {
+                    TeamYearId = 1,
+                    SeasonYearId = 1,
+                    Year = year,
+                    SeasonYear = new SeasonYear { SeasonYearId = 1, Year = year },
+                    Name = "TestTeam"
+                }
+            }
         };
 
         public static Team FakeTeamWithYears() => new()

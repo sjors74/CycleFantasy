@@ -5,6 +5,7 @@ namespace WebCycleManager.Models
     public class CompetitorViewModel
     {
         public int CompetitorId { get; set; }
+        public int CompetitorInTeamId { get; set; }
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
         public string TeamName { get; set; } = string.Empty;

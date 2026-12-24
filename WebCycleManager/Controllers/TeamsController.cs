@@ -10,11 +10,17 @@ namespace WebCycleManager.Controllers
     public class TeamsController : Controller
     {
         private readonly ITeamService _teamService;
+        private readonly ICompetitorService _competitorService;
         private readonly ICountryService _countryService;
         private readonly ISeasonYearService _seasonYearService;
-        public TeamsController(ITeamService teamService, ICountryService countryService, ISeasonYearService seasonYearService)
+        public TeamsController(
+            ITeamService teamService,
+            ICompetitorService competitorService,
+            ICountryService countryService,
+            ISeasonYearService seasonYearService)
         {
             _teamService = teamService;
+            _competitorService = competitorService;
             _countryService = countryService;
             _seasonYearService = seasonYearService;
         }
@@ -65,6 +71,7 @@ namespace WebCycleManager.Controllers
                 .Select(cit => new CompetitorViewModel
                 {
                     CompetitorId = cit.CompetitorId,
+                    CompetitorInTeamId = cit.Id,
                     FirstName = cit.Competitor.FirstName,
                     LastName = cit.Competitor.LastName,
                     Land = cit.Competitor.Country?.CountryNameShort ?? "onbekend",
@@ -88,6 +95,52 @@ namespace WebCycleManager.Controllers
                 Competitors = competitors
             };
             return View(vm);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> RemoveCompetitor(
+            int teamId,
+            int competitorId,
+            int year)
+        {
+            var team = await _teamService.GetTeamById(teamId);
+            var teamYear = team?.TeamYears.FirstOrDefault(ty => ty.Year == year);
+            var competitor = await _competitorService.GetCompetitorById(competitorId);
+
+            if (teamYear == null ||
+                competitor == null ||
+                !await _competitorService.CheckCompetitorInTeam(
+                    competitorId,
+                    teamYear.TeamYearId))
+            {
+                return NotFound();
+            }
+
+            return View(new RemoveCompetitorViewModel
+            {
+                TeamId = teamId,
+                TeamYearId = teamYear.TeamYearId,
+                CompetitorId = competitorId,
+                Year = year,
+                TeamName = teamYear.Name,
+                CompetitorName = competitor.CompetitorName
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RemoveCompetitor(RemoveCompetitorViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return View(model);
+
+            await _competitorService.RemoveCompetitorFromTeamAsync(
+                model.CompetitorId,
+                model.TeamYearId);
+
+            return RedirectToAction(
+                nameof(Details),
+                new { id = model.TeamId, year = model.Year });
         }
 
         // GET: Teams/Create

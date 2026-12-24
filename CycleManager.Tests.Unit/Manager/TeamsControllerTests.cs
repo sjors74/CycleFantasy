@@ -11,6 +11,7 @@ namespace CycleManager.Tests.Unit.Manager
     public class TeamsControllerTests
     {
         private readonly Mock<ITeamService> _mockTeamService;
+        private readonly Mock<ICompetitorService> _mockCompetitorService;
         private readonly Mock<ICountryService> _mockCountryService;
         private readonly Mock<ISeasonYearService> _mockSeasonYearService;
         private readonly TeamsController _controller;
@@ -18,9 +19,14 @@ namespace CycleManager.Tests.Unit.Manager
         public TeamsControllerTests()
         {
             _mockTeamService = new Mock<ITeamService>();
+            _mockCompetitorService = new Mock<ICompetitorService>();
             _mockCountryService = new Mock<ICountryService>();
             _mockSeasonYearService = new Mock<ISeasonYearService>();
-            _controller = new TeamsController(_mockTeamService.Object, _mockCountryService.Object, _mockSeasonYearService.Object);
+            _controller = new TeamsController(
+                _mockTeamService.Object,
+                _mockCompetitorService.Object,
+                _mockCountryService.Object,
+                _mockSeasonYearService.Object);
         }
 
         #region Index Tests
@@ -156,6 +162,53 @@ namespace CycleManager.Tests.Unit.Manager
 
             _mockTeamService.Verify(
                 s => s.GetTeamForCurrentYear(1, currentYear),
+                Times.Once);
+        }
+
+        [Fact]
+        public async Task RemoveCompetitor_ReturnsConfirmationView_ForExistingTeamMembership()
+        {
+            var team = TestDataFactory.FakeTeamWithCompetitors(2027);
+            var competitor = new Competitor
+            {
+                CompetitorId = 10,
+                FirstName = "Jan",
+                LastName = "Rider"
+            };
+
+            _mockTeamService.Setup(s => s.GetTeamById(1)).ReturnsAsync(team);
+            _mockCompetitorService.Setup(s => s.GetCompetitorById(10)).ReturnsAsync(competitor);
+            _mockCompetitorService
+                .Setup(s => s.CheckCompetitorInTeam(10, 1))
+                .ReturnsAsync(true);
+
+            var result = await _controller.RemoveCompetitor(1, 10, 2027);
+
+            var viewResult = Assert.IsType<ViewResult>(result);
+            var model = Assert.IsType<RemoveCompetitorViewModel>(viewResult.Model);
+            Assert.Equal(1, model.TeamYearId);
+            Assert.Equal("Jan Rider", model.CompetitorName);
+        }
+
+        [Fact]
+        public async Task RemoveCompetitor_Post_RemovesMembershipAndRedirectsToTeamYear()
+        {
+            var model = new RemoveCompetitorViewModel
+            {
+                TeamId = 1,
+                TeamYearId = 2,
+                CompetitorId = 10,
+                Year = 2027
+            };
+
+            var result = await _controller.RemoveCompetitor(model);
+
+            var redirect = Assert.IsType<RedirectToActionResult>(result);
+            Assert.Equal(nameof(TeamsController.Details), redirect.ActionName);
+            Assert.Equal(1, redirect.RouteValues!["id"]);
+            Assert.Equal(2027, redirect.RouteValues["year"]);
+            _mockCompetitorService.Verify(
+                s => s.RemoveCompetitorFromTeamAsync(10, 2),
                 Times.Once);
         }
 
