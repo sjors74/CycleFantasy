@@ -69,13 +69,19 @@ public sealed class ManualCompetitorImportService : ICompetitorImportService
             else
             {
                 var changed = false;
-                if (!string.Equals(competitor.FirstName, firstName, StringComparison.Ordinal))
+                var hasPcsIdentity =
+                    !string.IsNullOrWhiteSpace(competitor.PcsName) &&
+                    !string.IsNullOrWhiteSpace(competitor.PcsScraperName);
+
+                if (!hasPcsIdentity &&
+                    !string.Equals(competitor.FirstName, firstName, StringComparison.Ordinal))
                 {
                     competitor.FirstName = firstName;
                     changed = true;
                 }
 
-                if (!string.Equals(competitor.LastName, lastName, StringComparison.Ordinal))
+                if (!hasPcsIdentity &&
+                    !string.Equals(competitor.LastName, lastName, StringComparison.Ordinal))
                 {
                     competitor.LastName = lastName;
                     changed = true;

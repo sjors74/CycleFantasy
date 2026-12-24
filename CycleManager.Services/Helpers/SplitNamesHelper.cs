@@ -44,6 +44,13 @@
             if (string.IsNullOrWhiteSpace(part))
                 return "";
 
+            if (part.Contains('-'))
+            {
+                return string.Join("-",
+                    part.Split('-', StringSplitOptions.RemoveEmptyEntries)
+                        .Select(FormatPart));
+            }
+
             part = part.ToLower();
 
             if (LastnamePrefixes.Contains(part))
