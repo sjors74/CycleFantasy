@@ -8,10 +8,14 @@ namespace WebCycleManager.Controllers
     public class SeasonYearsController : Controller
     {
         private readonly ISeasonYearService _service;
+        private readonly ITeamService _teamService;
 
-        public SeasonYearsController(ISeasonYearService service)
+        public SeasonYearsController(
+            ISeasonYearService service,
+            ITeamService teamService)
         {
             _service = service;
+            _teamService = teamService;
         }
 
         public async Task<IActionResult> Index()
@@ -55,6 +59,9 @@ namespace WebCycleManager.Controllers
                 };
 
                 await _service.CreateAsync(year);
+                await _teamService.EnsureTeamYearsForSeasonAsync(
+                    year.SeasonYearId,
+                    year.Year);
 
                 return RedirectToAction(nameof(Index));
             }

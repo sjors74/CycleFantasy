@@ -56,6 +56,15 @@ namespace WebCycleManager.Controllers
         public async Task<IActionResult> Details(int id, int? year)
         {
             var selectedYear = year ?? DateTime.Now.Year;
+            var seasonYear = (await _seasonYearService.GetAllAsync() ?? [])
+                .SingleOrDefault(y => y.Year == selectedYear);
+
+            if (seasonYear != null)
+            {
+                await _teamService.EnsureTeamYearsForSeasonAsync(
+                    seasonYear.SeasonYearId,
+                    seasonYear.Year);
+            }
 
             var team = await _teamService.GetTeamForCurrentYear(id, selectedYear);
 
@@ -188,11 +197,17 @@ namespace WebCycleManager.Controllers
         // GET: Teams/Edit/5
         public async Task<IActionResult> Edit(int id)
         {
-            var team = await _teamService.GetTeamById(id);
-            if (team == null)  
-                return NotFound();
+            var availableYears = await _seasonYearService.GetAllAsync() ?? [];
+            foreach (var year in availableYears)
+            {
+                await _teamService.EnsureTeamYearsForSeasonAsync(
+                    year.SeasonYearId,
+                    year.Year);
+            }
 
-            var availableYears = await _seasonYearService.GetAllAsync();
+            var team = await _teamService.GetTeamById(id);
+            if (team == null)
+                return NotFound();
 
             var countries = (await _countryService.GetAll())
                 .OrderBy(c => c.CountryNameLong)

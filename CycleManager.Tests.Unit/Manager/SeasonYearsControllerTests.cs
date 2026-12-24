@@ -11,12 +11,16 @@ namespace CycleManager.Tests.Unit.Manager
     public class SeasonYearsControllerTests
     {
         private readonly Mock<ISeasonYearService> _mockSeasonYearService;
+        private readonly Mock<ITeamService> _mockTeamService;
         private readonly SeasonYearsController _controller;
 
         public SeasonYearsControllerTests()
         {
             _mockSeasonYearService = new Mock<ISeasonYearService>();
-            _controller = new SeasonYearsController(_mockSeasonYearService.Object);
+            _mockTeamService = new Mock<ITeamService>();
+            _controller = new SeasonYearsController(
+                _mockSeasonYearService.Object,
+                _mockTeamService.Object);
         }
 
         // -------------------------------------------

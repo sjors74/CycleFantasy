@@ -41,5 +41,6 @@ namespace CycleManager.Services.Interfaces
         Task<TeamYearDto?> GetByTeamAndSeasonAsync(int teamId, int seasonYearId);
 
         Task<TeamYear?> GetTeamYearById(int teamYearId);
+        Task EnsureTeamYearsForSeasonAsync(int seasonYearId, int year);
     }
 }
