@@ -120,6 +120,18 @@ public sealed class ManualCompetitorImportService : ICompetitorImportService
         return result;
     }
 
+    public async Task<CompetitorImportResult> ImportCsvTextAsync(
+        string csvText,
+        int teamYearId,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(csvText))
+            throw new ArgumentException("De geplakte CSV-tekst is leeg.", nameof(csvText));
+
+        await using var stream = new MemoryStream(Encoding.UTF8.GetBytes(csvText));
+        return await ImportCsvAsync(stream, teamYearId, cancellationToken);
+    }
+
     private static (string FirstName, string LastName) GetCompetitorName(
         CyclingCompetitorRecord record)
     {

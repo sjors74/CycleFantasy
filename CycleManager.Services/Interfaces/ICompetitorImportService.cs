@@ -8,4 +8,9 @@ public interface ICompetitorImportService
         Stream csvStream,
         int teamYearId,
         CancellationToken cancellationToken = default);
+
+    Task<CompetitorImportResult> ImportCsvTextAsync(
+        string csvText,
+        int teamYearId,
+        CancellationToken cancellationToken = default);
 }
