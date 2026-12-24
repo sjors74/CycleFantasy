@@ -1,3 +1,4 @@
+using CycleManager.Domain.Dto;
 using CycleManager.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -28,6 +29,15 @@ public sealed class CompetitorImportController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Index(CompetitorImportViewModel model)
     {
+        var hasFile = model.File is { Length: > 0 };
+        var hasText = !string.IsNullOrWhiteSpace(model.CsvText);
+
+        if (!hasFile && !hasText)
+            ModelState.AddModelError("", "Upload een CSV-bestand of plak CSV-tekst.");
+
+        if (hasFile && hasText)
+            ModelState.AddModelError("", "Gebruik één invoermethode: uploaden of plakken.");
+
         if (!ModelState.IsValid)
         {
             model.TeamYears = await GetTeamYearOptionsAsync();
@@ -36,8 +46,20 @@ public sealed class CompetitorImportController : Controller
 
         try
         {
-            await using var stream = model.File!.OpenReadStream();
-            var result = await _importService.ImportCsvAsync(stream, model.TeamYearId!.Value);
+            CompetitorImportResult result;
+            if (hasText)
+            {
+                result = await _importService.ImportCsvTextAsync(
+                    model.CsvText!,
+                    model.TeamYearId!.Value);
+            }
+            else
+            {
+                await using var stream = model.File!.OpenReadStream();
+                result = await _importService.ImportCsvAsync(
+                    stream,
+                    model.TeamYearId!.Value);
+            }
             TempData["Success"] =
                 $"{result.Imported} renners toegevoegd, {result.Updated} bijgewerkt en " +
                 $"{result.Linked} aan het team gekoppeld.";
@@ -45,7 +67,11 @@ public sealed class CompetitorImportController : Controller
         }
         catch (FormatException ex)
         {
-            ModelState.AddModelError(nameof(model.File), ex.Message);
+            ModelState.AddModelError("", ex.Message);
+        }
+        catch (ArgumentException ex)
+        {
+            ModelState.AddModelError("", ex.Message);
         }
         catch (KeyNotFoundException ex)
         {

@@ -31,7 +31,21 @@
     <div class="mb-3">
         <label asp-for="File" class="form-label">CSV-bestand</label>
         <input asp-for="File" type="file" accept=".csv,text/csv" class="form-control" />
-        <span asp-validation-for="File" class="text-danger"></span>
+    </div>
+
+    <div class="text-center my-3">of</div>
+
+    <div class="mb-3">
+        <label asp-for="CsvText" class="form-label">CSV-tekst plakken</label>
+        <textarea asp-for="CsvText"
+                  class="form-control font-monospace"
+                  rows="12"
+                  placeholder="Plak hier de CSV-uitvoer van PCS"></textarea>
+    </div>
+
+    <div class="form-text mb-3">
+        Gebruik één methode. De tekst wordt rechtstreeks als Unicode verwerkt,
+        zodat namen zoals Mühlberger en Álvarez behouden blijven.
     </div>
 
     <button type="submit" class="btn btn-primary">Importeren</button>
