@@ -64,17 +64,19 @@
                         </td>
                         <td class="text-center">@((c.IsNationalChampion) ? "🏆" : "")</td>
                         <td class="text-end">
-                            <a asp-controller="Competitors" asp-action="Edit" asp-route-id="@c.CompetitorId" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)" class="text-muted" title="Bewerken">
+                            <span class="d-inline-flex align-items-center gap-2">
+                            <a asp-controller="Competitors" asp-action="Edit" asp-route-id="@c.CompetitorId" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)" class="text-muted text-decoration-none" title="Bewerken">
                                 <i class="bi bi-pencil"></i>
                             </a>
                             <a asp-action="RemoveCompetitor"
                                asp-route-teamId="@Model.TeamId"
                                asp-route-competitorId="@c.CompetitorId"
                                asp-route-year="@Model.SelectedYear"
-                               class="text-danger ms-2"
+                               class="text-danger text-decoration-none"
                                title="Verwijder uit team">
                                 <i class="bi bi-trash"></i>
                             </a>
+                            </span>
                         </td>
                     </tr>
                 }
@@ -117,17 +119,19 @@
                         </td>
                         <td class="text-center">@((c.IsNationalChampion) ? "🏆" : "")</td>
                         <td class="text-end">
-                            <a asp-controller="Competitors" asp-action="Edit" asp-route-id="@c.CompetitorId" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)" class="text-muted" title="Bewerken">
+                            <span class="d-inline-flex align-items-center gap-2">
+                            <a asp-controller="Competitors" asp-action="Edit" asp-route-id="@c.CompetitorId" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)" class="text-muted text-decoration-none" title="Bewerken">
                                 <i class="bi bi-pencil"></i>
                             </a>
                             <a asp-action="RemoveCompetitor"
                                asp-route-teamId="@Model.TeamId"
                                asp-route-competitorId="@c.CompetitorId"
                                asp-route-year="@Model.SelectedYear"
-                               class="text-danger ms-2"
+                               class="text-danger text-decoration-none"
                                title="Verwijder uit team">
                                 <i class="bi bi-trash"></i>
                             </a>
+                            </span>
                         </td>
                     </tr>
                 }
